@@ -259,10 +259,10 @@ jobs:
           git rm -rf --ignore-unmatch .github/workflows >/dev/null 2>&1 || true
           git checkout origin/dev -- .github/workflows 2>/dev/null || true
           bash "${GITHUB_WORKSPACE}/overlay-repo/custom/apply.sh" .
-          git config user.name "irexanon"
-          git config user.email "irexanon@users.noreply.github.com"
+          git config user.name "iArshman"
+          git config user.email "14936779+iArshman@users.noreply.github.com"
           git add -A
-          git commit -m "Apply NagramXF Extended patch on top of ${UPSTREAM_TAG}"
+          git commit -m "feat: add NagramXF Extended features and branding (${UPSTREAM_TAG})"
           git push --force origin HEAD:dev
           git tag -f "${EXTENDED_TAG}"
           git push --force origin "refs/tags/${EXTENDED_TAG}"
