@@ -1,4 +1,4 @@
-name: NagramXF X-Mods Official Release Build
+name: NagramXF Extended Official Release Build
 
 on:
   schedule:
@@ -10,7 +10,7 @@ on:
         required: false
         default: ''
       force_rebuild:
-        description: 'Rebuild even if xmods-<tag> release already exists'
+        description: 'Rebuild even if extended-<tag> release already exists'
         type: boolean
         required: false
         default: false
@@ -25,7 +25,7 @@ jobs:
       should_build: ${{ steps.check.outputs.should_build }}
       upstream_tag: ${{ steps.check.outputs.upstream_tag }}
       upstream_name: ${{ steps.check.outputs.upstream_name }}
-      xmods_tag: ${{ steps.check.outputs.xmods_tag }}
+      extended_tag: ${{ steps.check.outputs.extended_tag }}
     steps:
       - name: Check latest official NagramXF release
         id: check
@@ -48,11 +48,11 @@ jobs:
           fi
           UPSTREAM_TAG=$(echo "${REL_JSON}" | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
           UPSTREAM_NAME=$(echo "${REL_JSON}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('name') or d['tag_name'])")
-          XMODS_TAG="xmods-${UPSTREAM_TAG}"
+          EXTENDED_TAG="extended-${UPSTREAM_TAG}"
 
           echo "upstream_tag=${UPSTREAM_TAG}" >> "$GITHUB_OUTPUT"
           echo "upstream_name=${UPSTREAM_NAME}" >> "$GITHUB_OUTPUT"
-          echo "xmods_tag=${XMODS_TAG}" >> "$GITHUB_OUTPUT"
+          echo "extended_tag=${EXTENDED_TAG}" >> "$GITHUB_OUTPUT"
 
           if [ "${FORCE_REBUILD}" = "true" ]; then
             echo "should_build=true" >> "$GITHUB_OUTPUT"
@@ -60,9 +60,9 @@ jobs:
           fi
 
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer ${GH_TOKEN}" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${XMODS_TAG}")
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${EXTENDED_TAG}")
           if [ "${STATUS}" = "200" ]; then
-            echo "Release ${XMODS_TAG} already exists; skipping build."
+            echo "Release ${EXTENDED_TAG} already exists; skipping build."
             echo "should_build=false" >> "$GITHUB_OUTPUT"
           else
             echo "should_build=true" >> "$GITHUB_OUTPUT"
@@ -87,12 +87,12 @@ jobs:
           submodules: recursive
           path: upstream
 
-      - name: Checkout X-Mods overlay
+      - name: Checkout Extended overlay
         uses: actions/checkout@v4
         with:
           path: overlay-repo
 
-      - name: Apply X-Mods native patch
+      - name: Apply Extended native patch
         run: |
           chmod +x overlay-repo/custom/apply.sh
           bash overlay-repo/custom/apply.sh upstream
@@ -163,7 +163,7 @@ jobs:
               -alias "${FALLBACK_ALIAS}" \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "${FALLBACK_PASS}" -keypass "${FALLBACK_PASS}" \
-              -dname "CN=NagramXF X-Mods, OU=X-Mods, O=XMods, L=Unknown, S=Unknown, C=US"
+              -dname "CN=NagramXF Extended, OU=Extended, O=Extended, L=Unknown, S=Unknown, C=US"
             echo "KEYSTORE_PASS=${FALLBACK_PASS}" >> local.properties
             echo "ALIAS_NAME=${FALLBACK_ALIAS}" >> local.properties
             echo "ALIAS_PASS=${FALLBACK_PASS}" >> local.properties
@@ -186,36 +186,36 @@ jobs:
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: nagramxf-xmods-${{ needs.check-upstream.outputs.upstream_tag }}
+          name: nagramxf-extended-${{ needs.check-upstream.outputs.upstream_tag }}
           path: dist-apks/*.apk
           if-no-files-found: error
 
       - name: Clean Existing Release Before Replace
         env:
           GH_TOKEN: ${{ github.token }}
-          XMODS_TAG: ${{ needs.check-upstream.outputs.xmods_tag }}
+          EXTENDED_TAG: ${{ needs.check-upstream.outputs.extended_tag }}
         run: |
           set -euo pipefail
           RESP=$(curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${XMODS_TAG}" || true)
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${EXTENDED_TAG}" || true)
           REL_ID=$(echo "${RESP}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('id',''))" 2>/dev/null || true)
           if [ -n "${REL_ID}" ]; then
-            echo "Deleting existing release ${XMODS_TAG} (id=${REL_ID}) to keep assets clean..."
+            echo "Deleting existing release ${EXTENDED_TAG} (id=${REL_ID}) to keep assets clean..."
             curl -fsSL -X DELETE -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
               "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/${REL_ID}"
           fi
           curl -sS -X DELETE -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs/tags/${XMODS_TAG}" >/dev/null || true
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/git/refs/tags/${EXTENDED_TAG}" >/dev/null || true
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ needs.check-upstream.outputs.xmods_tag }}
-          name: "NagramXF X-Mods (${{ needs.check-upstream.outputs.upstream_name }})"
+          tag_name: ${{ needs.check-upstream.outputs.extended_tag }}
+          name: "NagramXF Extended (${{ needs.check-upstream.outputs.upstream_name }})"
           body: |
-            Automated **NagramXF X-Mods** build synced from official upstream release **${{ needs.check-upstream.outputs.upstream_name }}** (`${{ needs.check-upstream.outputs.upstream_tag }}`).
+            Automated **NagramXF Extended** build synced from official upstream release **${{ needs.check-upstream.outputs.upstream_name }}** (`${{ needs.check-upstream.outputs.upstream_tag }}`).
 
-            ### Native X-Mods included in N-Settings → X-Mods:
+            ### Native Extended features included in N-Settings → Extended:
             - Add to Folder in All Tabs
             - Classic Stories Header
             - No Calls Blocker (Private, Group Calls, Hide Icons, Allow Outgoing toggle)
@@ -225,7 +225,88 @@ jobs:
             - User Info Saver (zlib-compressed persistence + Backup/Restore/Clear, fixed plugin backup null handling)
             - Media Transformer (Round video & self-destructing round video, auto-split >59.95s, overlays, crop offsets, audio-to-Opus voice note conversion)
             - Spy Mode Controls (fully synced with AyuMoments Spy Settings, per-chat-type filtering & category-wise clear)
-            - Deleted Dialogs ("Deleted chat" label, hide in forward picker & confirm warning)
+            - Deleted Dialogs ("Deleted chat" label, hide in forward picker & confirm warning, plus Deleted Users & Accounts viewer)
+          files: dist-apks/*.apk
+          draft: false
+          prerelease: false
+
+      - name: Check fork push token
+        id: check_fork_token
+        env:
+          FORK_TOKEN: ${{ secrets.FORK_PUSH_TOKEN }}
+        run: |
+          if [ -n "$FORK_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "FORK_PUSH_TOKEN secret is not set; skipping sync to iArshman/NagramXF-Extended."
+          fi
+
+      - name: Sync Patched Source to iArshman/NagramXF-Extended
+        if: steps.check_fork_token.outputs.enabled == 'true'
+        env:
+          FORK_TOKEN: ${{ secrets.FORK_PUSH_TOKEN }}
+          UPSTREAM_TAG: ${{ needs.check-upstream.outputs.upstream_tag }}
+          EXTENDED_TAG: ${{ needs.check-upstream.outputs.extended_tag }}
+        run: |
+          set -euo pipefail
+          rm -rf fork-sync
+          git clone --branch dev --single-branch --filter=blob:none \
+            "https://x-access-token:${FORK_TOKEN}@github.com/iArshman/NagramXF-Extended.git" fork-sync
+          cd fork-sync
+          git fetch --force --filter=blob:none https://github.com/Keeperorowner/NagramXF.git "+refs/tags/${UPSTREAM_TAG}:refs/tags/${UPSTREAM_TAG}"
+          git checkout -B dev "refs/tags/${UPSTREAM_TAG}^{commit}"
+          git rm -rf --ignore-unmatch .github/workflows >/dev/null 2>&1 || true
+          git checkout origin/dev -- .github/workflows 2>/dev/null || true
+          bash "${GITHUB_WORKSPACE}/overlay-repo/custom/apply.sh" .
+          git config user.name "irexanon"
+          git config user.email "irexanon@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply NagramXF Extended patch on top of ${UPSTREAM_TAG}"
+          git push --force origin HEAD:dev
+          git tag -f "${EXTENDED_TAG}"
+          git push --force origin "refs/tags/${EXTENDED_TAG}"
+          cd "${GITHUB_WORKSPACE}"
+          rm -rf fork-sync
+
+      - name: Clean Existing Release on iArshman/NagramXF-Extended
+        if: steps.check_fork_token.outputs.enabled == 'true'
+        env:
+          FORK_TOKEN: ${{ secrets.FORK_PUSH_TOKEN }}
+          EXTENDED_TAG: ${{ needs.check-upstream.outputs.extended_tag }}
+        run: |
+          set -euo pipefail
+          RESP=$(curl -sS -H "Authorization: Bearer ${FORK_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/iArshman/NagramXF-Extended/releases/tags/${EXTENDED_TAG}" || true)
+          REL_ID=$(echo "${RESP}" | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('id',''))" 2>/dev/null || true)
+          if [ -n "${REL_ID}" ]; then
+            echo "Deleting existing iArshman release ${EXTENDED_TAG} (id=${REL_ID})..."
+            curl -fsSL -X DELETE -H "Authorization: Bearer ${FORK_TOKEN}" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/iArshman/NagramXF-Extended/releases/${REL_ID}"
+          fi
+
+      - name: Publish GitHub Release to iArshman/NagramXF-Extended
+        if: steps.check_fork_token.outputs.enabled == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          repository: iArshman/NagramXF-Extended
+          token: ${{ secrets.FORK_PUSH_TOKEN }}
+          tag_name: ${{ needs.check-upstream.outputs.extended_tag }}
+          name: "NagramXF Extended (${{ needs.check-upstream.outputs.upstream_name }})"
+          body: |
+            Automated **NagramXF Extended** build synced from official upstream release **${{ needs.check-upstream.outputs.upstream_name }}** (`${{ needs.check-upstream.outputs.upstream_tag }}`).
+
+            ### Native Extended features included in N-Settings → Extended:
+            - Add to Folder in All Tabs
+            - Classic Stories Header
+            - No Calls Blocker (Private, Group Calls, Hide Icons, Allow Outgoing toggle)
+            - Delay Forward (configurable stagger delay across multiple chats)
+            - Always Show Name in Chat Header & Contact Status (Mutual + Phone Country)
+            - Delete Own Messages: private chats, types and optional local copy
+            - User Info Saver (zlib-compressed persistence + Backup/Restore/Clear, fixed plugin backup null handling)
+            - Media Transformer (Round video & self-destructing round video, auto-split >59.95s, overlays, crop offsets, audio-to-Opus voice note conversion)
+            - Spy Mode Controls (fully synced with AyuMoments Spy Settings, per-chat-type filtering & category-wise clear)
+            - Deleted Dialogs ("Deleted chat" label, hide in forward picker & confirm warning, plus Deleted Users & Accounts viewer)
           files: dist-apks/*.apk
           draft: false
           prerelease: false

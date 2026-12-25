@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="XMods">X-Mods</string>
-    <string name="XModsReset">Reset X-Mods Settings</string>
-    <string name="XModsResetConfirm">Reset all X-Mods settings to their default values?</string>
-    <string name="XModsResetDone">X-Mods settings reset to defaults</string>
+    <string name="XMods">Extended</string>
+    <string name="XModsReset">Reset Extended Settings</string>
+    <string name="XModsResetConfirm">Reset all Extended settings to their default values?</string>
+    <string name="XModsResetDone">Extended settings reset to defaults</string>
 
     <string name="XModsSectionGeneral">Chats &amp; Interface</string>
     <string name="XModsSectionContacts">Contacts &amp; Profiles</string>
@@ -27,8 +27,8 @@
     <string name="xmodsNoCallsAllowOutgoing">Allow Outgoing Calls</string>
     <string name="xmodsNoCallsAllowOutgoingDesc">Still allow initiating outgoing calls even when incoming calls are blocked</string>
     <string name="xmodsNoCallsShowBulletin">Show Blocked Call Alert</string>
-    <string name="XModsCallBlockedPrivate">Private calls are disabled in X-Mods</string>
-    <string name="XModsCallBlockedGroup">Group calls are disabled in X-Mods</string>
+    <string name="XModsCallBlockedPrivate">Private calls are disabled in Extended</string>
+    <string name="XModsCallBlockedGroup">Group calls are disabled in Extended</string>
 
     <string name="xmodsDelayForwardEnabled">Enable Delay Forward</string>
     <string name="xmodsDelayForwardEnabledDesc">Adds Delay Forward option to the message menu</string>

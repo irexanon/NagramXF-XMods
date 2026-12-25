@@ -1,6 +1,6 @@
-# NagramXF X-Mods
+# NagramXF Extended
 
-Native patch overlay for **Keeperorowner/NagramXF** integrating **X-Mods** directly inside **N-Settings**:
+Native patch overlay for **Keeperorowner/NagramXF** integrating **Extended** features directly inside **N-Settings** (automatically mirroring patched source & releases to **[iArshman/NagramXF-Extended](https://github.com/iArshman/NagramXF-Extended)**):
 
 1. **Add to Folder in All Tabs** — Enables the "Add to Folder" multi-select action across all folder tabs.
 2. **Classic Stories Header** — Restores the classic header showing total stories count (or "My Story") next to avatars instead of the app logo.

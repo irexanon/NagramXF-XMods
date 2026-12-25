@@ -163,6 +163,7 @@ patch_file(
             "deep links for xmods",
             "once",
             "                case \"translator\":",
+            "                case \"extended\":\n"
             "                case \"xmods\":\n"
             "                case \"x\":\n"
             "                    fragment = nekox_fragment = new XModsActivity();\n"
